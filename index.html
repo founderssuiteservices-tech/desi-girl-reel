@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Desi Girl — make your own reel · Darsh x Shoonya</title>
+<meta name="description" content="Add your photos and get the Desi Girl reel with you in it — same effects, same song. Your photos stay on your phone.">
+<meta name="theme-color" content="#3B0A12">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Desi Girl — put yourself in the reel">
+<meta property="og:description" content="Darsh x Shoonya. Add your photos, get your own Desi Girl reel in about a minute.">
+<meta property="og:image" content="reel/original_poster.jpg">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<main class="wrap">
+  <header class="hero">
+    <p class="kicker"><img src="reel/type/tag_DARSH_40.png" alt="Darsh" class="tag"><img src="reel/type/tag_x_34.png" alt="x" class="tag x"><img src="reel/type/tag_SHOONYA_40.png" alt="Shoonya" class="tag"></p>
+    <h1><img src="reel/type/lockup_72.png" alt="Desi Girl" class="lockup"></h1>
+    <p class="big">PUT YOURSELF<br>IN THE REEL</p>
+    <p class="lede">Add your photos. We cut you out and put you into the Desi Girl reel: same effects, same song. Ready to post in about a minute.</p>
+  </header>
+
+  <section class="phone-row" aria-label="The original reel">
+    <figure class="phone">
+      <video id="orig" src="reel/original_540.mp4" poster="reel/original_poster.jpg" muted loop playsinline autoplay preload="metadata"></video>
+      <button class="sound" id="origSound" type="button" aria-label="Sound on">♪ tap for sound</button>
+      <figcaption>The original reel. Yours will have you in it.</figcaption>
+    </figure>
+  </section>
+
+  <section class="card" id="step1">
+    <h2><span class="num">1</span> ADD YOUR PHOTOS</h2>
+    <ul class="tips">
+      <li><b>3 to 8 photos</b> work best</li>
+      <li><b>Full or half length</b>, one person in each</li>
+      <li><b>One clear close-up</b> of your face, for the eye shots</li>
+      <li><b>Your photos stay on your phone.</b> Nothing is uploaded.</li>
+    </ul>
+    <label class="btn gold" for="file"><span>＋ Choose photos</span></label>
+    <input id="file" type="file" accept="image/*" multiple hidden>
+    <p class="status" id="status" aria-live="polite"></p>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="card" id="step2">
+    <h2><span class="num">2</span> MAKE YOUR REEL</h2>
+    <p class="note" id="makeNote">Add at least one photo first.</p>
+    <button class="btn red" id="make" type="button" disabled>MAKE MY REEL</button>
+  </section>
+
+  <section class="card hidden" id="working" aria-live="polite">
+    <h2 id="workTitle">MAKING YOUR REEL…</h2>
+    <div class="live"><canvas id="peek" width="270" height="480"></canvas></div>
+    <div class="bar"><i id="barFill"></i></div>
+    <p class="note" id="workNote">Keep this page open. About a minute on most phones.</p>
+    <button class="btn ghost" id="cancel" type="button">Stop</button>
+  </section>
+
+  <section class="card hidden" id="done">
+    <h2>YOUR DESI GIRL REEL</h2>
+    <figure class="phone result"><video id="out" controls playsinline loop></video></figure>
+    <div class="actions">
+      <button class="btn gold" id="share" type="button">Share to Instagram</button>
+      <a class="btn red" id="download" download="DesiGirl_MyReel.mp4">Download</a>
+      <button class="btn ghost" id="again" type="button">Change photos</button>
+    </div>
+    <p class="note">Post it as a reel and tag the song <b>Desi Girl — Darsh x Shoonya</b>.</p>
+  </section>
+
+  <footer>
+    <p><b>Desi Girl</b> · Darsh x Shoonya</p>
+    <p class="small">Reel template by Credvert · your photos never leave this device</p>
+  </footer>
+</main>
+
+<!-- the reel engine (same code as the original reel), drawn off-screen at 1080 x 1920 -->
+<canvas id="c" width="1080" height="1920" hidden></canvas>
+<script>
+  window.VARIANT = "real"; window.VERT = true; window.DEMO_END = 50.5;
+  window.G_ROOT = "reel/genr/"; window.TPL_ROOT = "reel/"; window.ASSET_EXT = ".webp";
+  window.ONLY = new Set(("boyA_back boyB_back lotus p_cloud1 p_cloud2 p_cloud3 p_cloud4 p_gw1 p_gw2 p_gw3 p_gw4 p_gw5 p_gw6 p_jhumka p_jhumka2 p_kajal p_sarees p_tikka " +
+    "brocade cu4 cu5 eya1 eya2 eya3 eya4 eya5 eya6 eyb1 eyb2 eyb3 eyb4 eyb5 eyb6 haveli jharokha sar1 sar2 sar3 sar4 sar5").split(" "));
+</script>
+<script src="reel/genr/cut/meta.js"></script>
+<script src="reel/type/type.js"></script>
+<script src="reel/data.js"></script>
+<script src="reel/engine.js"></script>
+<script src="reel/text.js"></script>
+<script src="reel/trans.js"></script>
+<script src="reel/fx.js"></script>
+<script src="reel/foot.js"></script>
+<script src="reel/scenes.js"></script>
+<script src="reel/kit2.js"></script>
+<script src="reel/scenes2.js"></script>
+<script src="reel/scenes3.js"></script>
+<script src="reel/reel.js"></script>
+<script src="reel/template.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
