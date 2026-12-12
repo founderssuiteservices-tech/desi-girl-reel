@@ -1,5 +1,5 @@
 // Desi Girl reel template: the page. Photos -> cut-outs (on the device) -> the reel engine with the fan in it -> MP4 to share.
-import { loadModels, cutPhoto } from "./cutout.js";
+import { loadModels, cutPhoto, onLoadStep } from "./cutout.js";
 import { renderMP4 } from "./render.js";
 
 const $ = id => document.getElementById(id);
@@ -32,8 +32,8 @@ function addPhoto(file) {
   queue = queue.then(async () => {
     if (!items.includes(it)) return;
     try {
-      if (!models) models = loadModels(t => status(t));
-      await models; status("");
+      if (!models) models = loadModels();
+      onLoadStep(t => status(t)); await models; onLoadStep(null); status("");
       it.res = await cutPhoto(file);
       if (!items.includes(it)) return;
       it.state = "ok";
@@ -64,8 +64,8 @@ const peek = $("peek").getContext("2d"), CVS = $("c");
 // phones draw the reel at 720 x 1280 (about half the work of 1080 x 1920); ?hd=1 forces full size, ?scale=x any size
 const Q = new URLSearchParams(location.search), PHONE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.userAgentData && navigator.userAgentData.mobile);
 const SCALE = Q.get("scale") ? +Q.get("scale") : Q.get("hd") ? 1 : PHONE ? 2 / 3 : 1;
-// start fetching the cut-out tool (about 30 MB) soon after the page opens, so it is ready when the photos come
-setTimeout(() => { if (!models) models = loadModels(() => {}); }, 1200);
+// start fetching the cut-out tool (about 55 MB on phones with WebGPU, 20 MB without) soon after the page opens, so it is ready when the photos come
+setTimeout(() => { if (!models) models = loadModels(); }, 1200);
 $("make").onclick = make;
 $("cancel").onclick = () => { cancelled = true; };
 $("again").onclick = () => { $("done").classList.add("hidden"); $("step1").classList.remove("hidden"); $("step2").classList.remove("hidden"); $("step1").scrollIntoView({ behavior: "smooth" }); };
