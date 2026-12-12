@@ -35,14 +35,15 @@ async function loadMatte(S, mark = () => {}) {
   const ort = await import(BASE + "vendor/ort/ort.all.min.mjs");
   ort.env.wasm.wasmPaths = BASE + "vendor/ort/"; ort.env.wasm.numThreads = 1; ort.env.logLevel = "error";
   const get = async (f, kind) => { const r = await fetch(BASE + "models/ormbg/" + f); if (!r.ok) throw new Error(f + " " + r.status); return r[kind](); };
-  const getBin = async f => {          // the 44 MB weights, with progress
+  const getBin = async (f, total) => {          // the 44 MB weights, with progress (counted after any gzip, so against the real size)
     const r = await fetch(BASE + "models/ormbg/" + f); if (!r.ok) throw new Error(f + " " + r.status);
-    const total = +r.headers.get("content-length") || 44077634; if (!r.body || r.headers.get("content-encoding")) return r.arrayBuffer();
+    if (!r.body) return r.arrayBuffer();
     const rd = r.body.getReader(), parts = []; let got = 0, last = -1;
     for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length;
       const pc = Math.min(99, Math.floor(got / total * 100)); if (pc !== last) { last = pc; stepFn(`Getting the cut-out tool ready… ${pc}%`); } }
     const out = new Uint8Array(got); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; } return out.buffer; };
-  const [meta, packed, graph] = await Promise.all([get("ormbg_w.json", "json"), getBin("ormbg_w.bin"), get(`ormbg_${S}.onnx`, "arrayBuffer")]);
+  const meta = await get("ormbg_w.json", "json");
+  const [packed, graph] = await Promise.all([getBin("ormbg_w.bin", meta.q8 + meta.sc + meta.f16), get(`ormbg_${S}.onnx`, "arrayBuffer")]);
   stepFn("Getting the cut-out tool ready… almost there");
   mark("matteFetched"); const ext = unpackHalf(meta, packed); mark("matteUnpacked");
   const sess = await ort.InferenceSession.create(new Uint8Array(graph), { executionProviders: ["webgpu"], graphOptimizationLevel: "all",
