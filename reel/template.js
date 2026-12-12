@@ -152,5 +152,25 @@ window.TPL = (() => {
     c.save(); c.globalAlpha *= a; c.drawImage(im, x - m.ax, y - m.ay); c.restore();
   };
 
-  return { T0, T1, FPS, ready, setPhotos, PLACES, slot };
+  // ------------------------------------------------------------ lighter render for phones: the main canvas at S x (720 x 1280 for S = 2/3), same picture.
+  // Only the main context is scaled (the engine's other canvases stay full size): its transform, and the things a transform does not scale -
+  // shadow blur / offsets and filter blur radii - are multiplied by S; self-copies (glitch bars) read source pixels at S.
+  let SCALE = 1;
+  function setScale(S) {
+    const cv = document.getElementById("c"), ctx = CTX, P = CanvasRenderingContext2D.prototype;
+    cv.width = Math.round(W * S); cv.height = Math.round(H * S); SCALE = S;
+    for (const k of ["setTransform", "resetTransform", "drawImage", "shadowBlur", "shadowOffsetX", "shadowOffsetY", "filter"]) delete ctx[k];
+    if (S === 1) return;
+    const st = P.setTransform, di = P.drawImage;
+    ctx.setTransform = function (a, b, c, d, e, f) { if (a && typeof a === "object") ({ a, b, c, d, e, f } = a); return st.call(this, a * S, b * S, c * S, d * S, e * S, f * S); };
+    ctx.resetTransform = function () { return st.call(this, S, 0, 0, S, 0, 0); };
+    ctx.drawImage = function (im, ...a) { if (im === this.canvas && a.length === 8) { a[0] *= S; a[1] *= S; a[2] *= S; a[3] *= S; } return di.call(this, im, ...a); };
+    for (const k of ["shadowBlur", "shadowOffsetX", "shadowOffsetY"]) { const d = Object.getOwnPropertyDescriptor(P, k);
+      Object.defineProperty(ctx, k, { get() { return d.get.call(this) / S; }, set(v) { d.set.call(this, v * S); }, configurable: true }); }
+    const fd = Object.getOwnPropertyDescriptor(P, "filter");
+    Object.defineProperty(ctx, "filter", { get() { return fd.get.call(this); }, set(v) { fd.set.call(this, typeof v === "string" ? v.replace(/blur\(([\d.]+)px\)/g, (m, n) => `blur(${(+n * S).toFixed(2)}px)`) : v); }, configurable: true });
+    st.call(ctx, S, 0, 0, S, 0, 0);
+  }
+
+  return { T0, T1, FPS, ready, setPhotos, setScale, get scale() { return SCALE; }, PLACES, slot };
 })();

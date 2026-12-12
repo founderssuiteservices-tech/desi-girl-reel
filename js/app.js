@@ -4,7 +4,7 @@ import { renderMP4 } from "./render.js";
 
 const $ = id => document.getElementById(id);
 const MAX = 8;
-const items = [];            // { file, el, state: "busy" | "ok" | "bad", res }
+const items = window._items = [];            // { file, el, state: "busy" | "ok" | "bad", res }
 let models = null, queue = Promise.resolve(), cancelled = false, outUrl = null;
 
 // ------------------------------------------------------------ the original reel: tap for sound
@@ -61,6 +61,11 @@ function refresh() {
 
 // ------------------------------------------------------------ make the reel
 const peek = $("peek").getContext("2d"), CVS = $("c");
+// phones draw the reel at 720 x 1280 (about half the work of 1080 x 1920); ?hd=1 forces full size, ?scale=x any size
+const Q = new URLSearchParams(location.search), PHONE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.userAgentData && navigator.userAgentData.mobile);
+const SCALE = Q.get("scale") ? +Q.get("scale") : Q.get("hd") ? 1 : PHONE ? 2 / 3 : 1;
+// start fetching the cut-out tool (about 30 MB) soon after the page opens, so it is ready when the photos come
+setTimeout(() => { if (!models) models = loadModels(() => {}); }, 1200);
 $("make").onclick = make;
 $("cancel").onclick = () => { cancelled = true; };
 $("again").onclick = () => { $("done").classList.add("hidden"); $("step1").classList.remove("hidden"); $("step2").classList.remove("hidden"); $("step1").scrollIntoView({ behavior: "smooth" }); };
@@ -73,6 +78,7 @@ async function make() {
   $("working").scrollIntoView({ behavior: "smooth", block: "start" });
   try {
     await window.TPL.ready; await window.TPL.setPhotos(ok);
+    window.TPL.setScale(SCALE);
     const t0 = performance.now();
     const out = await renderMP4({ canvas: CVS, t0: window.TPL.T0, t1: window.TPL.T1, fps: window.TPL.FPS, aacUrl: "reel/audio/reel.aac",
       renderAt: s => window.render(s), prepareAt: s => window.prepare(s), isCancelled: () => cancelled,

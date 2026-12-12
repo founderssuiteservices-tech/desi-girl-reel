@@ -19,8 +19,8 @@ function parseADTS(buf) {
 
 async function pickCodec(w, h, fps) {
   if (typeof VideoEncoder === "undefined") return null;
-  for (const codec of ["avc1.640028", "avc1.4d0028", "avc1.42e028", "avc1.640032"]) for (const hw of ["prefer-hardware", "no-preference"]) {
-    const cfg = { codec, width: w, height: h, bitrate: 9_000_000, framerate: fps, avc: { format: "avc" }, hardwareAcceleration: hw };
+  for (const codec of w * h > 921600 ? ["avc1.640028", "avc1.4d0028", "avc1.42e028", "avc1.640032"] : ["avc1.64001f", "avc1.4d001f", "avc1.42e01f", "avc1.640028"]) for (const hw of ["prefer-hardware", "no-preference"]) {
+    const cfg = { codec, width: w, height: h, bitrate: w * h >= 1920 * 1000 ? 9_000_000 : 6_000_000, framerate: fps, avc: { format: "avc" }, hardwareAcceleration: hw };
     try { const r = await VideoEncoder.isConfigSupported(cfg); if (r.supported) return r.config || cfg; } catch (e) {}
   }
   return null;
